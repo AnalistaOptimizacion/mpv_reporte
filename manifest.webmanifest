@@ -1,0 +1,15 @@
+{
+  "name": "MPV Reporte sin señal",
+  "short_name": "MPV Reporte",
+  "description": "Reporte de avance de obra que funciona sin internet.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F3F2",
+  "theme_color": "#C53A48",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

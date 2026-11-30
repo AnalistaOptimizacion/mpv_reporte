@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C53A48">
+<title>MPV Reporte sin señal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MPV Reporte">
+<style>
+:root {
+  --fondo: #F2F3F2; --sup: #FFFFFF; --hueco: #E3E6E5; --linea: #CDD3D1;
+  --texto: #23272B; --suave: #5B6166; --rojo: #C53A48; --verde: #2E7D32;
+  --ambar: #D98E0B; --azul: #2A78D6; --gris: #8A9095;
+  --sombra: 0 1px 2px rgba(20,24,27,.08), 0 6px 18px rgba(20,24,27,.06);
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fondo: #15181A; --sup: #1F2326; --hueco: #2B3135; --linea: #3A4146;
+    --texto: #E7EAE9; --suave: #A6ADB2; --sombra: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fondo: #15181A; --sup: #1F2326; --hueco: #2B3135; --linea: #3A4146;
+  --texto: #E7EAE9; --suave: #A6ADB2; --sombra: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark;
+}
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; min-height: 100%; background: var(--fondo); color: var(--texto);
+  font-family: var(--fuente); font-size: 17px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.oculto { display: none !important; }
+
+.cuerpo { max-width: 560px; margin: 0 auto; padding: 0 14px 120px; }
+
+/* Barra de arriba */
+.barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sup);
+  box-shadow: var(--sombra); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--sup); }
+.barra-in { max-width: 560px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.barra img { width: 34px; height: 34px; border-radius: 8px; }
+.barra .quien { flex: 1; min-width: 0; }
+.barra .quien b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra .quien small { color: var(--suave); font-size: .78rem; }
+.estado { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600;
+  padding: 5px 10px; border-radius: 99px; background: var(--hueco); white-space: nowrap; }
+.estado i { width: 9px; height: 9px; border-radius: 50%; background: var(--gris); }
+.estado.en-linea i { background: var(--verde); }
+
+/* Avisos */
+.aviso { border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: .95rem; }
+.aviso.pendiente { background: #FFF4DE; color: #6B4A00; border: 1px solid #F1D28E; }
+.aviso.ok { background: #E7F4E8; color: #1D5320; border: 1px solid #B9DDBB; }
+.aviso.malo { background: #FDECEC; color: #8A1C1C; border: 1px solid #F2BDBD; }
+.aviso.info { background: #E8F1FB; color: #0F4A8A; border: 1px solid #BCD5F2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .aviso.pendiente { background: #3A2E12; color: #F5D58A; border-color: #5B4718; }
+  :root:not([data-theme="light"]) .aviso.ok { background: #183020; color: #A9DDB0; border-color: #24502F; }
+  :root:not([data-theme="light"]) .aviso.malo { background: #3A1A1A; color: #F4B4B4; border-color: #5E2828; }
+  :root:not([data-theme="light"]) .aviso.info { background: #142A44; color: #A9CBF2; border-color: #22446B; }
+}
+.aviso .fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.aviso button { border: 0; border-radius: 8px; padding: 8px 12px; background: var(--texto); color: var(--fondo);
+  font-weight: 700; font-size: .85rem; min-height: 40px; }
+
+/* Tarjetas y campos */
+.tarjeta { background: var(--sup); border-radius: 14px; box-shadow: var(--sombra); padding: 16px; margin: 12px 0; }
+h1 { font-size: 1.5rem; margin: 6px 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.suave { color: var(--suave); }
+label { display: block; font-weight: 600; font-size: .9rem; margin: 10px 0 6px; }
+select, input[type="text"], input[type="date"], textarea {
+  width: 100%; min-height: 46px; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px;
+  background: var(--fondo); }
+textarea { min-height: 76px; resize: vertical; }
+.boton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px;
+  border: 0; border-radius: 12px; background: var(--rojo); color: #fff; font-weight: 700; font-size: 1rem; }
+.boton:disabled { opacity: .45; cursor: not-allowed; }
+.boton.sec { background: var(--sup); color: var(--texto); border: 1px solid var(--linea); }
+
+/* Subíndices */
+.sub { border-radius: 12px; background: var(--fondo); padding: 12px; margin: 10px 0; border-left: 5px solid var(--rojo); }
+.sub.amarillo { border-left-color: var(--ambar); } .sub.verde { border-left-color: var(--verde); }
+.sub.bloqueado { border-left-color: var(--gris); opacity: .75; }
+.sub .tit { font-weight: 600; }
+.sub .tit b { margin-right: 4px; }
+.lleva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: .9rem; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 99px; color: #fff; font-weight: 700; font-size: .8rem; }
+.chip.rojo { background: var(--rojo); } .chip.amarillo { background: var(--ambar); } .chip.verde { background: var(--verde); }
+.chip.gris { background: var(--gris); }
+.nuevo { color: var(--azul); font-weight: 700; }
+input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo); height: 28px; }
+.marcas { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); }
+.interruptor { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .9rem; min-height: 40px; }
+.interruptor input { width: 22px; height: 22px; accent-color: var(--rojo); }
+.hora { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+.ampm { display: flex; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+.ampm button { border: 0; background: var(--fondo); padding: 0 12px; min-height: 46px; font-size: .9rem; }
+.ampm button[aria-pressed="true"] { background: var(--rojo); color: #fff; font-weight: 700; }
+.tp { border: 1px solid var(--linea); border-radius: 12px; padding: 4px 12px 12px; margin-top: 8px; background: var(--sup); }
+
+/* Barra fija de guardar */
+.pie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--sup);
+  box-shadow: 0 -4px 16px rgba(0,0,0,.08); padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.pie-in { max-width: 560px; margin: 0 auto; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: .9rem; }
+.lista li:last-child { border-bottom: 0; }
+.mini { font-size: .8rem; color: var(--suave); }
+.cuerpo :is(input, select, textarea) { scroll-margin-bottom: 110px; }
+.enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; padding: 10px 0; min-height: 44px; }
+</style>
+</head>
+<body>
+
+<!-- ================= Activación ================= -->
+<main id="pantalla-activar" class="cuerpo oculto">
+  <div class="tarjeta" style="margin-top:28px">
+    <img src="icono-192.png" alt="" width="56" height="56" style="border-radius:12px">
+    <h1>Reporte sin señal</h1>
+    <p class="suave">Para reportar el avance aunque no haya internet. Se activa una sola vez, con señal, usando la llave que te envió la oficina.</p>
+    <label for="campo-llave">Tu llave</label>
+    <input id="campo-llave" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mpv-…">
+    <div id="error-activar" class="aviso malo oculto" role="alert"></div>
+    <button id="btn-activar" class="boton" type="button" style="margin-top:14px">Activar</button>
+    <p class="mini" style="margin-top:12px">Después de activar, agrégala a la pantalla de inicio: en Android, menú ⋮ → «Agregar a la pantalla principal»; en iPhone, Compartir → «Agregar a inicio».</p>
+  </div>
+</main>
+
+<!-- ================= Reporte ================= -->
+<div id="pantalla-reporte" class="oculto">
+  <header class="barra">
+    <div class="barra-in">
+      <img src="icono-192.png" alt="">
+      <div class="quien"><b id="nombre-contratista">—</b><small id="dato-actualizado"></small></div>
+      <span class="estado" id="estado-red" role="status"><i></i><span>Sin señal</span></span>
+    </div>
+  </header>
+
+  <main class="cuerpo">
+    <div id="aviso-cola" class="aviso pendiente oculto" role="status">
+      <div class="fila"><span id="texto-cola"></span><button id="btn-enviar-ahora" type="button">Enviar ahora</button></div>
+    </div>
+    <div id="aviso-mensaje" class="aviso oculto" role="status"></div>
+    <div id="aviso-rechazados" class="aviso malo oculto">
+      <b>Estos cambios no se pudieron aplicar:</b>
+      <ul class="lista" id="lista-rechazados"></ul>
+      <button id="btn-limpiar-rechazados" type="button" style="margin-top:8px">Entendido</button>
+    </div>
+
+    <div class="tarjeta">
+      <label for="sel-sv" style="margin-top:0">Obra y SV</label>
+      <select id="sel-sv"></select>
+      <p class="mini" id="dato-cronograma" style="margin:8px 0 0"></p>
+    </div>
+
+    <div id="aviso-formato" class="aviso info oculto">Puedes reportar el <b>1.1</b> y el <b>1.2</b>. Para pasar a los demás ítems, llena el <b>formato de medidas (1.3)</b> en la plataforma web cuando tengas señal.</div>
+
+    <div class="tarjeta" id="tarjeta-reporte">
+      <h2>Reportar avance</h2>
+      <p class="mini" style="margin-top:0">Pon el porcentaje <b>total</b> que lleva cada actividad. Si en una actividad no avanzaste nada, usa «No avancé» debajo de ella.</p>
+      <label for="sel-item">Ítem</label>
+      <select id="sel-item"></select>
+      <div id="lista-subs"></div>
+    </div>
+
+    <details class="tarjeta" id="caja-pendientes">
+      <summary><b>Guardado en el celular</b> <span class="mini" id="resumen-pendientes"></span></summary>
+      <ul class="lista" id="lista-pendientes"></ul>
+    </details>
+
+    <button class="enlace" id="btn-salir" type="button">Cambiar de llave o salir</button>
+  </main>
+
+  <footer class="pie">
+    <div class="pie-in">
+      <button id="btn-guardar" class="boton" type="button" disabled>Guardar avance</button>
+    </div>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const CFG = window.MPV_CONFIG || {};
+  const BASE = (CFG.rest || (String(CFG.url || "").replace(/\/+$/, "") + "/rest/v1"));
+  const K = { llave: "mpv_llave", paquete: "mpv_paquete", cola: "mpv_cola", rech: "mpv_rechazados", sel: "mpv_sel" };
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Almacenamiento en el celular ----------
+  const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { avisar("malo", "El celular no tiene espacio para guardar. Libera espacio y vuelve a intentar."); } };
+  let paquete = leer(K.paquete, null);
+  let cola = leer(K.cola, []);
+  let rechazados = leer(K.rech, []);
+  let borrador = {};            // codigo -> {avance, obs}
+
+  // ---------- Utilidades ----------
+  const pct = (v) => `${Math.round(v)} %`;
+  const color = (v) => v >= 100 ? "verde" : v > 0 ? "amarillo" : "rojo";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dos = (n) => String(n).padStart(2, "0");
+  function ahoraLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())}`;
+  }
+  const hoyISO = () => ahoraLocal().slice(0, 10);
+  function fechaCorta(iso) {
+    if (!iso) return "";
+    const [f, h] = iso.split("T");
+    const [a, m, d] = f.split("-");
+    return `${d}/${m}${h ? " " + texto12(h.slice(0, 5)) : ""}`;
+  }
+  function texto12(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    return `${h % 12 || 12}:${dos(m)} ${h >= 12 ? "p. m." : "a. m."}`;
+  }
+  function nuevoId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  function avisar(tipo, texto, segundos = 6) {
+    const a = $("aviso-mensaje");
+    a.className = `aviso ${tipo}`; a.textContent = texto;
+    clearTimeout(avisar.t);
+    if (segundos) avisar.t = setTimeout(() => a.classList.add("oculto"), segundos * 1000);
+  }
+
+  // ---------- Comunicación con la plataforma ----------
+  async function rpc(funcion, cuerpo) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 20000);         // señal débil: no esperar para siempre
+    const cab = { "Content-Type": "application/json", apikey: CFG.clave };
+    if (String(CFG.clave || "").startsWith("eyJ")) cab.Authorization = `Bearer ${CFG.clave}`;   // clave antigua (anon)
+    try {
+      const r = await fetch(`${BASE}/rpc/${funcion}`, { method: "POST", headers: cab, body: JSON.stringify(cuerpo), signal: ctrl.signal });
+      const datos = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const e = new Error(datos.message || `Error ${r.status}`);
+        e.llave = datos.message === "LLAVE_INVALIDA"; e.servidor = true;
+        throw e;
+      }
+      return datos;
+    } finally { clearTimeout(t); }
+  }
+
+  async function bajarPaquete(llave) {
+    const p = await rpc("mpv_paquete", { p_llave: llave });
+    paquete = p; guardar(K.paquete, p);
+    return p;
+  }
+
+  let sincronizando = false;
+  async function sincronizar(manual = false) {
+    if (sincronizando) return;
+    const llave = leer(K.llave, "");
+    if (!llave) return;
+    if (!navigator.onLine && !manual) { pintarEstado(false); return; }
+    sincronizando = true;
+    try {
+      if (cola.length) {
+        const lote = cola.slice(0, 100);
+        const res = await rpc("mpv_registrar", { p_llave: llave, p_lote: lote });
+        const porId = new Map(res.map((r) => [r.uuid, r]));
+        let enviados = 0;
+        cola = cola.filter((e) => {
+          const r = porId.get(e.uuid);
+          if (!r) return true;
+          if (r.estado === "rechazado") rechazados.push({ ...e, mensaje: r.mensaje });
+          else enviados++;
+          return false;
+        });
+        guardar(K.cola, cola); guardar(K.rech, rechazados);
+        if (enviados) avisar("ok", `✓ ${enviados} ${enviados === 1 ? "registro enviado" : "registros enviados"} a la plataforma.`);
+      }
+      await bajarPaquete(llave);
+      pintarEstado(true);
+    } catch (e) {
+      if (e.llave) avisar("malo", "Tu llave ya no es válida: la oficina la anuló o desactivó tu acceso. Lo guardado sigue en el celular; pide una llave nueva.", 0);
+      else if (manual) avisar("malo", "No hay señal suficiente. Lo guardado sigue en el celular y se enviará solo cuando vuelva la señal.");
+      pintarEstado(!e.servidor ? false : navigator.onLine);
+    } finally {
+      sincronizando = false;
+      pintar();
+    }
+  }
+
+  // ---------- Pantallas ----------
+  function pintarEstado(enLinea) {
+    const e = $("estado-red");
+    e.classList.toggle("en-linea", !!enLinea);
+    e.querySelector("span").textContent = enLinea ? "Conectado" : "Sin señal";
+  }
+
+  function svActual() {
+    if (!paquete || !paquete.svs.length) return null;
+    const sel = leer(K.sel, null);
+    return paquete.svs.find((s) => `${s.proyecto_id}-${s.torre}` === sel) || paquete.svs[0];
+  }
+  // Lo que lleva cada actividad: lo de la plataforma o lo guardado en el celular, lo que sea mayor
+  function llevaDe(sv, codigo) {
+    let v = Number((sv.avances || {})[codigo] || 0);
+    cola.forEach((e) => { if (e.tipo === "avance" && e.proyecto_id === sv.proyecto_id && e.torre === sv.torre && e.codigo === codigo) v = Math.max(v, e.avance); });
+    return v;
+  }
+  function faltaFormato(sv) {
+    const plan = sv.plan;
+    if (!plan || plan.modernizacion) return false;
+    const tiene13 = plan.items.some((i) => i.subs.some((s) => s.c === "1.3"));
+    return tiene13 && !sv.formato_enviado && Number((sv.avances || {})["1.3"] || 0) < 100;
+  }
+
+  function pintar() {
+    if (!paquete) return;
+    $("nombre-contratista").textContent = paquete.contratista;
+    $("dato-actualizado").textContent = `Datos del ${fechaCorta(paquete.generado)}`;
+    // Cola y rechazados
+    $("aviso-cola").classList.toggle("oculto", !cola.length);
+    $("texto-cola").textContent = cola.length ? `${cola.length} ${cola.length === 1 ? "registro guardado" : "registros guardados"} en el celular, por enviar.` : "";
+    $("resumen-pendientes").textContent = cola.length ? `(${cola.length} por enviar)` : "(nada pendiente)";
+    $("lista-pendientes").innerHTML = cola.length ? cola.map((e) => `<li><span><b>${esc(e.sv)}</b> · ${e.tipo === "avance" ? `${esc(e.codigo)} → ${pct(e.avance)}` : `${esc(e.codigo)} tiempo perdido ${texto12(e.hora_entrada)} a ${texto12(e.hora_salida)}`}</span><span class="mini">${fechaCorta(e.fecha_hora || e.creado)}</span></li>`).join("") : `<li class="mini">Todo está enviado.</li>`;
+    $("aviso-rechazados").classList.toggle("oculto", !rechazados.length);
+    $("lista-rechazados").innerHTML = rechazados.map((e) => `<li><span><b>${esc(e.sv)} · ${esc(e.codigo)}</b>${e.tipo === "avance" ? ` → ${pct(e.avance)}` : " (tiempo perdido)"}<br><span class="mini">${esc(e.mensaje)}</span></span></li>`).join("");
+    // Selector de SV
+    const sel = $("sel-sv");
+    const actual = svActual();
+    sel.innerHTML = paquete.svs.map((s) => `<option value="${s.proyecto_id}-${s.torre}">${esc(s.proyecto)} · ${esc(s.sv)}</option>`).join("");
+    if (!actual) {
+      $("tarjeta-reporte").classList.add("oculto");
+      $("dato-cronograma").textContent = "No tienes SV asignados y habilitados. Pregunta en la oficina.";
+      $("aviso-formato").classList.add("oculto");
+      return;
+    }
+    sel.value = `${actual.proyecto_id}-${actual.torre}`;
+    $("tarjeta-reporte").classList.toggle("oculto", !actual.plan);
+    $("dato-cronograma").textContent = actual.plan ? actual.plan.cronograma : "Este SV todavía no está configurado en la plataforma.";
+    $("aviso-formato").classList.toggle("oculto", !faltaFormato(actual));
+    if (actual.plan) pintarItems(actual);
+    pintarGuardar();
+  }
+
+  function pintarItems(sv) {
+    const selItem = $("sel-item");
+    const previo = selItem.value;
+    selItem.innerHTML = sv.plan.items.map((it) => {
+      const vals = it.subs.map((s) => llevaDe(sv, s.c));
+      const prom = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const icono = prom >= 100 ? "🟢" : prom > 0 ? "🟡" : "🔴";
+      return `<option value="${it.n}">${icono} ${it.n}. ${esc(it.nombre)} · ${pct(prom)}</option>`;
+    }).join("");
+    if (previo && sv.plan.items.some((i) => String(i.n) === previo)) selItem.value = previo;
+    pintarSubs(sv);
+  }
+
+  function pintarSubs(sv) {
+    const it = sv.plan.items.find((i) => String(i.n) === $("sel-item").value) || sv.plan.items[0];
+    const orden = sv.plan.items.flatMap((i) => i.subs.map((s) => s.c));
+    const pos13 = orden.indexOf("1.3");
+    const bloqueo = faltaFormato(sv);
+    const caja = $("lista-subs");
+    caja.innerHTML = "";
+    it.subs.forEach((s) => {
+      const lleva = llevaDe(sv, s.c);
+      const b = borrador[s.c];
+      const div = document.createElement("div");
+      const es13 = !sv.plan.modernizacion && s.c === "1.3";
+      const bloqueado = bloqueo && pos13 >= 0 && orden.indexOf(s.c) > pos13;
+      div.className = `sub ${bloqueado ? "bloqueado" : color(lleva)}`;
+      let html = `<div class="tit"><b>${esc(s.c)}</b>${esc(s.a)}</div>
+        <div class="lleva">Lleva: <span class="chip ${color(lleva)}">${pct(lleva)}</span>${b ? ` → <span class="nuevo">nuevo: ${pct(b.avance)}</span>` : ""}</div>`;
+      if (lleva >= 100) html += `<div class="mini" style="margin-top:6px">✅ Completa.</div>`;
+      else if (es13) html += `<div class="mini" style="margin-top:6px">El 1.3 se llena con el formato de medidas en la plataforma web.</div>`;
+      else if (bloqueado) html += `<div class="mini" style="margin-top:6px">🔒 Se habilita cuando se envíe el formato de medidas (1.3).</div>`;
+      else {
+        const valor = b ? b.avance : lleva;
+        html += `<input type="range" min="0" max="100" step="5" value="${valor}" aria-label="Avance total de ${esc(s.c)}" data-c="${esc(s.c)}">
+          <div class="marcas"><span>${b ? "" : "Sin cambio"}</span><span>100 %</span></div>`;
+        if (b) html += `<label for="obs-${esc(s.c)}">Observación (opcional)</label><input type="text" id="obs-${esc(s.c)}" data-obs="${esc(s.c)}" value="${esc(b.obs || "")}" placeholder="Ej.: faltó material, se esperó al cliente…" maxlength="300">`;
+        else html += `<label class="interruptor"><input type="checkbox" data-tp="${esc(s.c)}" ${abiertos.has(s.c) ? "checked" : ""}> No avancé en el ${esc(s.c)}: registrar tiempo perdido</label>
+          <div class="tp ${abiertos.has(s.c) ? "" : "oculto"}" data-caja="${esc(s.c)}"></div>`;
+      }
+      div.innerHTML = html;
+      caja.appendChild(div);
+      const tp = div.querySelector(`[data-caja]`);
+      if (tp && abiertos.has(s.c)) formularioTiempo(tp, sv, s.c);
+    });
+  }
+
+  // ---------- Tiempo perdido de una actividad ----------
+  const abiertos = new Set();
+  function selectorHora(prefijo) {
+    const horas = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+    const mins = Array.from({ length: 60 }, (_, i) => `<option value="${dos(i)}">${dos(i)}</option>`).join("");
+    return `<div class="hora">
+      <select aria-label="Hora" data-h="${prefijo}"><option value="">Hora</option>${horas}</select>
+      <select aria-label="Minutos" data-m="${prefijo}"><option value="">Min</option>${mins}</select>
+      <div class="ampm" role="group" aria-label="a. m. o p. m.">
+        <button type="button" data-ap="${prefijo}" data-v="am" aria-pressed="false">a. m.</button>
+        <button type="button" data-ap="${prefijo}" data-v="pm" aria-pressed="false">p. m.</button>
+      </div></div>`;
+  }
+  function leerHora(caja, prefijo) {
+    const h = caja.querySelector(`[data-h="${prefijo}"]`).value;
+    const m = caja.querySelector(`[data-m="${prefijo}"]`).value;
+    const ap = caja.querySelector(`[data-ap="${prefijo}"][aria-pressed="true"]`);
+    if (!h || !m || !ap) return null;
+    let hh = Number(h) % 12;
+    if (ap.dataset.v === "pm") hh += 12;
+    return `${dos(hh)}:${m}`;
+  }
+  function formularioTiempo(caja, sv, codigo) {
+    caja.innerHTML = `<label>Fecha</label><input type="date" data-f value="${hoyISO()}" max="${hoyISO()}">
+      <label>Hora inicio tiempo perdido</label>${selectorHora("ini")}
+      <label>Hora final tiempo perdido</label>${selectorHora("fin")}
+      <label>¿Por qué no se avanzó en el ${esc(codigo)}?</label>
+      <textarea data-r maxlength="500" placeholder="Ej.: no llegó el material, lluvia, el cliente no dio acceso…"></textarea>
+      <p class="mini" data-resumen></p>
+      <button type="button" class="boton" data-guardar-tp disabled>Guardar tiempo perdido del ${esc(codigo)}</button>`;
+    const revisar = () => {
+      const f = caja.querySelector("[data-f]").value, ini = leerHora(caja, "ini"), fin = leerHora(caja, "fin");
+      const r = caja.querySelector("[data-r]").value.trim();
+      const res = caja.querySelector("[data-resumen]");
+      let ok = !!(f && ini && fin && r);
+      res.textContent = "";
+      if (ini && fin) {
+        if (fin <= ini) { res.textContent = "La hora final debe ser después de la hora de inicio."; ok = false; }
+        else {
+          const [a, b] = [ini, fin].map((x) => x.split(":").map(Number));
+          res.textContent = `De ${texto12(ini)} a ${texto12(fin)} · ${(((b[0] * 60 + b[1]) - (a[0] * 60 + a[1])) / 60).toFixed(2).replace(".", ",")} h`;
+        }
+      }
+      if (f > hoyISO()) { res.textContent = "La fecha no puede ser posterior a hoy."; ok = false; }
+      caja.querySelector("[data-guardar-tp]").disabled = !ok;
+      return { f, ini, fin, r, ok };
+    };
+    caja.addEventListener("input", revisar);
+    caja.addEventListener("change", revisar);
+    caja.addEventListener("click", (ev) => {
+      const ap = ev.target.closest("[data-ap]");
+      if (ap) {
+        caja.querySelectorAll(`[data-ap="${ap.dataset.ap}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x === ap)));
+        revisar();
+      }
+      if (ev.target.closest("[data-guardar-tp]")) {
+        const v = revisar();
+        if (!v.ok) return;
+        const cruce = cola.find((e) => e.tipo === "tiempo" && e.proyecto_id === sv.proyecto_id && e.torre === sv.torre && e.codigo === codigo && e.fecha === v.f && v.ini < e.hora_salida && v.fin > e.hora_entrada);
+        if (cruce) { avisar("malo", `Ya guardaste un tiempo perdido del ${codigo} de ${texto12(cruce.hora_entrada)} a ${texto12(cruce.hora_salida)} que se cruza con este horario.`); return; }
+        cola.push({ uuid: nuevoId(), tipo: "tiempo", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv, codigo,
+                    fecha: v.f, hora_entrada: v.ini, hora_salida: v.fin, razon: v.r, creado: ahoraLocal() });
+        guardar(K.cola, cola);
+        abiertos.delete(codigo);
+        avisar("pendiente", `Tiempo perdido del ${codigo} guardado en el celular. Se enviará solo cuando haya señal.`);
+        pintar();
+        sincronizar();
+      }
+    });
+  }
+
+  // ---------- Guardar avances ----------
+  function pintarGuardar() {
+    const n = Object.keys(borrador).length;
+    const b = $("btn-guardar");
+    b.disabled = !n;
+    b.textContent = n ? `Guardar ${n} ${n === 1 ? "cambio" : "cambios"}` : "Guardar avance";
+  }
+  function guardarAvances() {
+    const sv = svActual();
+    if (!sv) return;
+    const momento = ahoraLocal();
+    Object.entries(borrador).forEach(([codigo, b]) => {
+      cola.push({ uuid: nuevoId(), tipo: "avance", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv,
+                  codigo, avance: b.avance, observaciones: b.obs || "", fecha_hora: momento });
+    });
+    const n = Object.keys(borrador).length;
+    borrador = {};
+    guardar(K.cola, cola);
+    avisar("pendiente", `${n} ${n === 1 ? "cambio guardado" : "cambios guardados"} en el celular con la fecha y hora de hoy. Se enviarán solos cuando haya señal.`);
+    pintar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    sincronizar();
+  }
+
+  // ---------- Eventos ----------
+  $("lista-subs").addEventListener("input", (ev) => {
+    const sv = svActual();
+    if (ev.target.matches('input[type="range"]')) {
+      const c = ev.target.dataset.c, v = Number(ev.target.value), lleva = llevaDe(sv, c);
+      if (v <= lleva) { delete borrador[c]; ev.target.value = lleva; }
+      else borrador[c] = { avance: v, obs: (borrador[c] || {}).obs || "" };
+      pintarGuardar();
+    }
+    if (ev.target.matches("[data-obs]")) borrador[ev.target.dataset.obs].obs = ev.target.value;
+  });
+  $("lista-subs").addEventListener("change", (ev) => {
+    if (ev.target.matches('input[type="range"]')) {
+      const c = ev.target.dataset.c;
+      pintarSubs(svActual());
+      const r = $("lista-subs").querySelector(`input[type="range"][data-c="${c}"]`);
+      if (r) r.focus({ preventScroll: true });     // seguir moviendo la misma barra
+    }
+    if (ev.target.matches("[data-tp]")) {
+      const c = ev.target.dataset.tp;
+      if (ev.target.checked) abiertos.add(c); else abiertos.delete(c);
+      pintarSubs(svActual());
+    }
+  });
+  // Que tocar un botón no mueva la pantalla (si se mueve entre tocar y soltar, el toque se pierde)
+  $("lista-subs").addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest("button")) ev.preventDefault();
+  });
+  $("sel-item").addEventListener("change", () => pintarSubs(svActual()));
+  $("sel-sv").addEventListener("change", (ev) => {
+    if (Object.keys(borrador).length && !confirm("Tienes cambios sin guardar en este SV. ¿Descartarlos?")) { ev.target.value = `${svActual().proyecto_id}-${svActual().torre}`; return; }
+    borrador = {}; abiertos.clear();
+    guardar(K.sel, ev.target.value);
+    $("sel-item").innerHTML = "";
+    pintar();
+  });
+  $("btn-guardar").addEventListener("click", guardarAvances);
+  $("btn-enviar-ahora").addEventListener("click", () => sincronizar(true));
+  $("btn-limpiar-rechazados").addEventListener("click", () => { rechazados = []; guardar(K.rech, rechazados); pintar(); });
+  $("btn-salir").addEventListener("click", () => {
+    if (cola.length) { alert(`Todavía tienes ${cola.length} registro(s) sin enviar. Espera a tener señal para que se envíen antes de salir.`); return; }
+    if (!confirm("¿Salir y borrar la llave de este celular? Para volver a entrar necesitarás la llave.")) return;
+    [K.llave, K.paquete, K.cola, K.rech, K.sel].forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  });
+
+  $("btn-activar").addEventListener("click", async () => {
+    const llave = $("campo-llave").value.trim();
+    const err = $("error-activar");
+    err.classList.add("oculto");
+    if (!llave) return;
+    const b = $("btn-activar"); b.disabled = true; b.textContent = "Activando…";
+    try {
+      await bajarPaquete(llave);
+      guardar(K.llave, llave);
+      iniciar();
+    } catch (e) {
+      err.textContent = e.llave ? "La llave no es válida o fue anulada. Revísala o pide una nueva en la oficina."
+                                : "No se pudo conectar. Para activar necesitas señal: intenta donde tengas internet.";
+      err.classList.remove("oculto");
+    } finally { b.disabled = false; b.textContent = "Activar"; }
+  });
+
+  window.addEventListener("online", () => { pintarEstado(true); sincronizar(); });
+  window.addEventListener("offline", () => pintarEstado(false));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizar(); });
+  setInterval(() => { if (cola.length) sincronizar(); }, 60000);
+
+  // ---------- Arranque ----------
+  function iniciar() {
+    const llave = leer(K.llave, "");
+    const listo = !!(llave && paquete);
+    $("pantalla-activar").classList.toggle("oculto", listo);
+    $("pantalla-reporte").classList.toggle("oculto", !listo);
+    if (listo) { pintarEstado(navigator.onLine); pintar(); sincronizar(); }
+    else {
+      // La llave puede venir en el enlace (#k=...): se usa y se borra de la dirección
+      const m = location.hash.match(/k=([\w-]+)/);
+      if (m) { $("campo-llave").value = m[1]; history.replaceState(null, "", location.pathname); }
+    }
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  iniciar();
+})();
+</script>
+</body>
+</html>
