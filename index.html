@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#C53A48">
-<title>MPV Reporte sin señal</title>
+<title>MPV Reporte de avance</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-apple.png">
@@ -41,15 +41,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .oculto { display: none !important; }
+img { max-width: 100%; height: auto; }
 
-.cuerpo { max-width: 560px; margin: 0 auto; padding: 0 14px 120px; }
+.cuerpo { max-width: 560px; margin: 0 auto; padding: 0 14px 130px; }
+.cuerpo :is(input, select, textarea) { scroll-margin-bottom: 110px; }
 
 /* Barra de arriba */
-.barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sup);
-  box-shadow: var(--sombra); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-  z-index: 10; background: var(--sup); }
-.barra-in { max-width: 560px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sup); box-shadow: var(--sombra); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sup); }
+.barra-in { max-width: 560px; margin: 0 auto; padding: 10px 14px 0; }
+.barra-fila { display: flex; align-items: center; gap: 10px; }
 .barra img { width: 34px; height: 34px; border-radius: 8px; }
 .barra .quien { flex: 1; min-width: 0; }
 .barra .quien b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -58,6 +59,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   padding: 5px 10px; border-radius: 99px; background: var(--hueco); white-space: nowrap; }
 .estado i { width: 9px; height: 9px; border-radius: 50%; background: var(--gris); }
 .estado.en-linea i { background: var(--verde); }
+.pestanas { display: flex; gap: 4px; margin-top: 8px; }
+.pestanas button { flex: 1; border: 0; background: none; padding: 10px 4px; min-height: 44px; font-weight: 600;
+  color: var(--suave); border-bottom: 3px solid transparent; }
+.pestanas button[aria-selected="true"] { color: var(--rojo); border-bottom-color: var(--rojo); }
 
 /* Avisos */
 .aviso { border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: .95rem; }
@@ -79,18 +84,24 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tarjeta { background: var(--sup); border-radius: 14px; box-shadow: var(--sombra); padding: 16px; margin: 12px 0; }
 h1 { font-size: 1.5rem; margin: 6px 0 4px; }
 h2 { font-size: 1.15rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 14px 0 6px; }
 .suave { color: var(--suave); }
+.mini { font-size: .8rem; color: var(--suave); }
 label { display: block; font-weight: 600; font-size: .9rem; margin: 10px 0 6px; }
-select, input[type="text"], input[type="date"], textarea {
-  width: 100%; min-height: 46px; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px;
-  background: var(--fondo); }
+select, input[type="text"], input[type="password"], input[type="date"], input[type="number"], textarea {
+  width: 100%; min-height: 46px; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; background: var(--fondo); }
+input[readonly] { color: var(--suave); }
 textarea { min-height: 76px; resize: vertical; }
 .boton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px;
   border: 0; border-radius: 12px; background: var(--rojo); color: #fff; font-weight: 700; font-size: 1rem; }
 .boton:disabled { opacity: .45; cursor: not-allowed; }
 .boton.sec { background: var(--sup); color: var(--texto); border: 1px solid var(--linea); }
+.enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; padding: 10px 0; min-height: 44px; }
 
-/* Subíndices */
+/* Avance */
+.barra-av { height: 12px; border-radius: 8px; background: var(--hueco); overflow: hidden; margin-top: 8px; }
+.barra-av i { display: block; height: 100%; background: var(--ambar); }
+.cifra { font-weight: 800; font-size: 1.6rem; }
 .sub { border-radius: 12px; background: var(--fondo); padding: 12px; margin: 10px 0; border-left: 5px solid var(--rojo); }
 .sub.amarillo { border-left-color: var(--ambar); } .sub.verde { border-left-color: var(--verde); }
 .sub.bloqueado { border-left-color: var(--gris); opacity: .75; }
@@ -99,54 +110,91 @@ textarea { min-height: 76px; resize: vertical; }
 .lleva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: .9rem; }
 .chip { display: inline-block; padding: 1px 9px; border-radius: 99px; color: #fff; font-weight: 700; font-size: .8rem; }
 .chip.rojo { background: var(--rojo); } .chip.amarillo { background: var(--ambar); } .chip.verde { background: var(--verde); }
-.chip.gris { background: var(--gris); }
+.chip.gris { background: var(--gris); } .chip.azul { background: var(--azul); }
 .nuevo { color: var(--azul); font-weight: 700; }
 input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo); height: 28px; }
 .marcas { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); }
-.interruptor { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .9rem; min-height: 40px; }
-.interruptor input { width: 22px; height: 22px; accent-color: var(--rojo); }
+.interruptor { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .9rem; min-height: 40px; font-weight: 500; }
+.interruptor input { width: 22px; height: 22px; accent-color: var(--rojo); flex: none; }
 .hora { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
 .ampm { display: flex; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
 .ampm button { border: 0; background: var(--fondo); padding: 0 12px; min-height: 46px; font-size: .9rem; }
 .ampm button[aria-pressed="true"] { background: var(--rojo); color: #fff; font-weight: 700; }
 .tp { border: 1px solid var(--linea); border-radius: 12px; padding: 4px 12px 12px; margin-top: 8px; background: var(--sup); }
+.item-av { border-radius: 12px; background: var(--fondo); margin: 8px 0; }
+.item-av summary { display: flex; align-items: center; gap: 8px; padding: 12px; cursor: pointer; font-weight: 600; list-style: none; }
+.item-av summary::-webkit-details-marker { display: none; }
+.item-av summary span:first-child { flex: 1; }
+.item-av ul { margin: 0; padding: 0 12px 10px; list-style: none; }
+.item-av li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linea); font-size: .9rem; }
 
-/* Barra fija de guardar */
+/* Formato de medidas */
+.posiciones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.posiciones button { min-height: 46px; border-radius: 10px; border: 1px solid var(--linea); background: var(--fondo); font-weight: 700; }
+.posiciones button[aria-pressed="true"] { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+.opciones { display: flex; gap: 8px; }
+.opciones button { flex: 1; min-height: 46px; border-radius: 10px; border: 1px solid var(--linea); background: var(--fondo); font-weight: 600; }
+.opciones button[aria-pressed="true"] { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+.dibujo { display: block; margin: 8px auto; max-height: 340px; background: #fff; border-radius: 8px; }
+.errores { margin: 0; padding-left: 18px; }
+
+/* Barra fija de abajo */
 .pie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--sup);
   box-shadow: 0 -4px 16px rgba(0,0,0,.08); padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
 .pie-in { max-width: 560px; margin: 0 auto; }
 
 .lista { list-style: none; margin: 0; padding: 0; }
-.lista li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: .9rem; }
+.lista li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linea); font-size: .9rem; }
 .lista li:last-child { border-bottom: 0; }
-.mini { font-size: .8rem; color: var(--suave); }
-.cuerpo :is(input, select, textarea) { scroll-margin-bottom: 110px; }
-.enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; padding: 10px 0; min-height: 44px; }
 </style>
 </head>
 <body>
 
-<!-- ================= Activación ================= -->
-<main id="pantalla-activar" class="cuerpo oculto">
+<!-- ================= Ingreso ================= -->
+<main id="pantalla-ingreso" class="cuerpo oculto">
   <div class="tarjeta" style="margin-top:28px">
     <img src="icono-192.png" alt="" width="56" height="56" style="border-radius:12px">
-    <h1>Reporte sin señal</h1>
-    <p class="suave">Para reportar el avance aunque no haya internet. Se activa una sola vez, con señal, usando la llave que te envió la oficina.</p>
-    <label for="campo-llave">Tu llave</label>
-    <input id="campo-llave" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mpv-…">
-    <div id="error-activar" class="aviso malo oculto" role="alert"></div>
-    <button id="btn-activar" class="boton" type="button" style="margin-top:14px">Activar</button>
-    <p class="mini" style="margin-top:12px">Después de activar, agrégala a la pantalla de inicio: en Android, menú ⋮ → «Agregar a la pantalla principal»; en iPhone, Compartir → «Agregar a inicio».</p>
+    <h1>Reporte de avance</h1>
+    <p class="suave">Ingresa con el usuario y el PIN que te dio la oficina. La primera vez en este celular necesitas señal; después funciona con o sin internet.</p>
+    <div id="aviso-ingreso" class="aviso info oculto" role="status"></div>
+    <label for="campo-usuario">Usuario</label>
+    <input id="campo-usuario" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="campo-pin">PIN</label>
+    <input id="campo-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
+    <div id="error-ingreso" class="aviso malo oculto" role="alert"></div>
+    <button id="btn-ingresar" class="boton" type="button" style="margin-top:14px">Ingresar</button>
+    <p class="mini" style="margin-top:12px">Después de ingresar, agrégala a la pantalla de inicio: en Android, menú ⋮ → «Agregar a la pantalla principal»; en iPhone, Compartir → «Agregar a inicio».</p>
   </div>
 </main>
 
-<!-- ================= Reporte ================= -->
-<div id="pantalla-reporte" class="oculto">
+<!-- ================= Formato de medidas (1.3) ================= -->
+<div id="pantalla-formato" class="oculto">
+  <header class="barra">
+    <div class="barra-in" style="padding-bottom:10px">
+      <div class="barra-fila">
+        <button class="enlace" id="btn-cerrar-formato" type="button" style="text-decoration:none;font-weight:700">← Volver</button>
+        <div class="quien"><b>Formato de medidas (1.3)</b><small id="formato-sv"></small></div>
+      </div>
+    </div>
+  </header>
+  <main class="cuerpo" id="formato-cuerpo"></main>
+  <footer class="pie"><div class="pie-in"><button id="btn-enviar-formato" class="boton" type="button" disabled>Enviar formato de medidas</button></div></footer>
+</div>
+
+<!-- ================= App ================= -->
+<div id="pantalla-app" class="oculto">
   <header class="barra">
     <div class="barra-in">
-      <img src="icono-192.png" alt="">
-      <div class="quien"><b id="nombre-contratista">—</b><small id="dato-actualizado"></small></div>
-      <span class="estado" id="estado-red" role="status"><i></i><span>Sin señal</span></span>
+      <div class="barra-fila">
+        <img src="icono-192.png" alt="">
+        <div class="quien"><b id="nombre-contratista">—</b><small id="dato-actualizado"></small></div>
+        <span class="estado" id="estado-red" role="status"><i></i><span>Sin señal</span></span>
+      </div>
+      <nav class="pestanas" role="tablist" aria-label="Secciones">
+        <button role="tab" data-tab="reportar" aria-selected="true">Reportar</button>
+        <button role="tab" data-tab="avance" aria-selected="false">Mi avance</button>
+        <button role="tab" data-tab="historial" aria-selected="false">Historial</button>
+      </nav>
     </div>
   </header>
 
@@ -164,31 +212,50 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
     <div class="tarjeta">
       <label for="sel-sv" style="margin-top:0">Obra y SV</label>
       <select id="sel-sv"></select>
-      <p class="mini" id="dato-cronograma" style="margin:8px 0 0"></p>
+      <div id="resumen-sv"></div>
     </div>
 
-    <div id="aviso-formato" class="aviso info oculto">Puedes reportar el <b>1.1</b> y el <b>1.2</b>. Para pasar a los demás ítems, llena el <b>formato de medidas (1.3)</b> en la plataforma web cuando tengas señal.</div>
+    <!-- Reportar -->
+    <section id="tab-reportar">
+      <div id="caja-formato"></div>
+      <div class="tarjeta" id="tarjeta-reporte">
+        <h2>Reportar avance</h2>
+        <p class="mini" style="margin-top:0">Pon el porcentaje <b>total</b> que lleva cada actividad. Si en una actividad no avanzaste nada, usa «No avancé» debajo de ella.</p>
+        <label for="sel-item">Ítem</label>
+        <select id="sel-item"></select>
+        <div id="lista-subs"></div>
+      </div>
+    </section>
 
-    <div class="tarjeta" id="tarjeta-reporte">
-      <h2>Reportar avance</h2>
-      <p class="mini" style="margin-top:0">Pon el porcentaje <b>total</b> que lleva cada actividad. Si en una actividad no avanzaste nada, usa «No avancé» debajo de ella.</p>
-      <label for="sel-item">Ítem</label>
-      <select id="sel-item"></select>
-      <div id="lista-subs"></div>
-    </div>
+    <!-- Mi avance -->
+    <section id="tab-avance" class="oculto">
+      <div class="tarjeta">
+        <h2>Mi avance en este SV</h2>
+        <p class="mini" style="margin-top:0">🔴 sin empezar · 🟡 en proceso · 🟢 completo. Toca un ítem para ver sus actividades. Incluye lo guardado en el celular que aún no se envía.</p>
+        <div id="lista-avance"></div>
+      </div>
+    </section>
 
-    <details class="tarjeta" id="caja-pendientes">
-      <summary><b>Guardado en el celular</b> <span class="mini" id="resumen-pendientes"></span></summary>
-      <ul class="lista" id="lista-pendientes"></ul>
-    </details>
-
-    <button class="enlace" id="btn-salir" type="button">Cambiar de llave o salir</button>
+    <!-- Historial -->
+    <section id="tab-historial" class="oculto">
+      <div class="tarjeta">
+        <h2>Guardado en el celular</h2>
+        <ul class="lista" id="lista-pendientes"></ul>
+      </div>
+      <div class="tarjeta">
+        <h2>Mis últimos reportes</h2>
+        <ul class="lista" id="lista-reportes"></ul>
+      </div>
+      <div class="tarjeta">
+        <h2>Mis tiempos perdidos</h2>
+        <ul class="lista" id="lista-tiempos"></ul>
+      </div>
+      <button class="enlace" id="btn-salir" type="button">Salir de la mini app</button>
+    </section>
   </main>
 
-  <footer class="pie">
-    <div class="pie-in">
-      <button id="btn-guardar" class="boton" type="button" disabled>Guardar avance</button>
-    </div>
+  <footer class="pie" id="pie-reportar">
+    <div class="pie-in"><button id="btn-guardar" class="boton" type="button" disabled>Guardar avance</button></div>
   </footer>
 </div>
 
@@ -198,20 +265,43 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
   "use strict";
   const CFG = window.MPV_CONFIG || {};
   const BASE = (CFG.rest || (String(CFG.url || "").replace(/\/+$/, "") + "/rest/v1"));
-  const K = { llave: "mpv_llave", paquete: "mpv_paquete", cola: "mpv_cola", rech: "mpv_rechazados", sel: "mpv_sel" };
+  const K = { sesion: "mpv_sesion", paquete: "mpv_paquete", cola: "mpv_cola", rech: "mpv_rechazados",
+              sel: "mpv_sel", borrador: "mpv_borrador_formato", llaveVieja: "mpv_llave" };
   const $ = (id) => document.getElementById(id);
+
+  // ---------- Formato de medidas: los mismos campos de la plataforma ----------
+  const POSICIONES = { 1: "Esquina rear izquierda", 2: "Esquina rear derecha", 3: "Pared izquierda, hacia rear",
+    4: "Pared derecha, hacia rear", 5: "Pared izquierda, centro", 6: "Pared derecha, centro",
+    7: "Pared izquierda, hacia front", 8: "Pared derecha, hacia front", 9: "Esquina front izquierda", 10: "Esquina front derecha" };
+  const TIPOS = { empotrar: "De empotrar", piso_techo: "De piso a techo" };
+  const MEDIDAS_COP = {
+    empotrar: [["fondo_cabina", "Fondo de cabina"], ["altura_piso_techo", "Altura entre piso y techo"],
+      ["altura_techo_hueco", "Altura entre techo y hueco COP"], ["altura_hueco", "Altura hueco COP"],
+      ["altura_hueco_piso", "Altura entre hueco COP y piso"], ["ancho_izq_hueco", "Ancho entre inicio paño izquierdo y hueco COP"],
+      ["ancho_hueco", "Ancho hueco COP"], ["ancho_hueco_der", "Ancho entre hueco COP y final paño derecho"]],
+    piso_techo: [["fondo_cabina", "Fondo de cabina"], ["altura_piso_techo", "Altura entre piso y techo"],
+      ["ancho_izq_diagonal", "Ancho entre inicio paño izquierdo y diagonal COP"], ["ancho_plana", "Ancho parte plana COP"],
+      ["ancho_diagonal_der", "Ancho entre diagonal COP y final paño derecho"]] };
+  const MEDIDAS_POSTERIOR = [["ancho_cabina", "Ancho de cabina"], ["altura_falso_techo", "Altura falso techo"], ["altura_zocalo", "Altura zócalo"]];
+  const MEDIDAS_FRONTAL = [["altura_tramsom", "Altura tramsom"], ["ancho_poste_izq", "Ancho poste izquierdo"],
+    ["ancho_poste_der", "Ancho poste derecho"], ["fondo_poste_izq", "Fondo poste izquierdo"], ["fondo_poste_der", "Fondo poste derecho"]];
+  const DIAGONALES = 150;      // piso a techo: 2 diagonales de 75 mm que no se miden
 
   // ---------- Almacenamiento en el celular ----------
   const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { avisar("malo", "El celular no tiene espacio para guardar. Libera espacio y vuelve a intentar."); } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { avisar("malo", "El celular no tiene espacio para guardar. Libera espacio y vuelve a intentar.", 0); } };
+  let sesion = leer(K.sesion, null);
   let paquete = leer(K.paquete, null);
   let cola = leer(K.cola, []);
   let rechazados = leer(K.rech, []);
-  let borrador = {};            // codigo -> {avance, obs}
+  let borrador = {};             // codigo -> {avance, obs}
+  let pestana = "reportar";
+  const abiertos = new Set();    // actividades con el formulario de tiempo perdido abierto
 
   // ---------- Utilidades ----------
   const pct = (v) => `${Math.round(v)} %`;
   const color = (v) => v >= 100 ? "verde" : v > 0 ? "amarillo" : "rojo";
+  const bola = (v) => v >= 100 ? "🟢" : v > 0 ? "🟡" : "🔴";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dos = (n) => String(n).padStart(2, "0");
   function ahoraLocal() {
@@ -219,20 +309,19 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
     return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())}`;
   }
   const hoyISO = () => ahoraLocal().slice(0, 10);
+  function texto12(hhmm) {
+    const [h, m] = String(hhmm).split(":").map(Number);
+    return `${h % 12 || 12}:${dos(m)} ${h >= 12 ? "p. m." : "a. m."}`;
+  }
   function fechaCorta(iso) {
     if (!iso) return "";
-    const [f, h] = iso.split("T");
-    const [a, m, d] = f.split("-");
+    const [f, h] = String(iso).split("T");
+    const [, m, d] = f.split("-");
     return `${d}/${m}${h ? " " + texto12(h.slice(0, 5)) : ""}`;
-  }
-  function texto12(hhmm) {
-    const [h, m] = hhmm.split(":").map(Number);
-    return `${h % 12 || 12}:${dos(m)} ${h >= 12 ? "p. m." : "a. m."}`;
   }
   function nuevoId() {
     if (crypto.randomUUID) return crypto.randomUUID();
-    const b = crypto.getRandomValues(new Uint8Array(16));
-    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("");
   }
   function avisar(tipo, texto, segundos = 6) {
     const a = $("aviso-mensaje");
@@ -240,6 +329,13 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
     clearTimeout(avisar.t);
     if (segundos) avisar.t = setTimeout(() => a.classList.add("oculto"), segundos * 1000);
   }
+  function nombreCelular() {
+    const ua = navigator.userAgent;
+    const so = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Computador Windows" : /Mac/.test(ua) ? "Mac" : "Celular";
+    const nav = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : /Firefox/.test(ua) ? "Firefox" : "";
+    return nav ? `${so} · ${nav}` : so;
+  }
+  const miCola = () => cola.filter((e) => sesion && e.usuario === sesion.usuario);
 
   // ---------- Comunicación con la plataforma ----------
   async function rpc(funcion, cuerpo) {
@@ -252,30 +348,31 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       const datos = await r.json().catch(() => ({}));
       if (!r.ok) {
         const e = new Error(datos.message || `Error ${r.status}`);
-        e.llave = datos.message === "LLAVE_INVALIDA"; e.servidor = true;
+        e.sesion = datos.message === "LLAVE_INVALIDA"; e.servidor = true;
         throw e;
       }
       return datos;
     } finally { clearTimeout(t); }
   }
-
-  async function bajarPaquete(llave) {
-    const p = await rpc("mpv_paquete", { p_llave: llave });
-    paquete = p; guardar(K.paquete, p);
-    return p;
+  async function bajarPaquete() {
+    paquete = await rpc("mpv_paquete", { p_llave: sesion.sesion });
+    guardar(K.paquete, paquete);
+  }
+  function sesionCerrada() {
+    // La oficina cerró la sesión o cambió el PIN: se pide el PIN otra vez; lo guardado NO se borra
+    sesion = null; localStorage.removeItem(K.sesion);
+    mostrarIngreso("Tu sesión se cerró (cambió tu PIN o la oficina la cerró). Ingresa de nuevo: lo que tienes guardado en el celular se enviará después.");
   }
 
   let sincronizando = false;
   async function sincronizar(manual = false) {
-    if (sincronizando) return;
-    const llave = leer(K.llave, "");
-    if (!llave) return;
+    if (sincronizando || !sesion) return;
     if (!navigator.onLine && !manual) { pintarEstado(false); return; }
     sincronizando = true;
     try {
-      if (cola.length) {
-        const lote = cola.slice(0, 100);
-        const res = await rpc("mpv_registrar", { p_llave: llave, p_lote: lote });
+      const mios = miCola();
+      if (mios.length) {
+        const res = await rpc("mpv_registrar", { p_llave: sesion.sesion, p_lote: mios.slice(0, 100) });
         const porId = new Map(res.map((r) => [r.uuid, r]));
         let enviados = 0;
         cola = cola.filter((e) => {
@@ -288,80 +385,123 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
         guardar(K.cola, cola); guardar(K.rech, rechazados);
         if (enviados) avisar("ok", `✓ ${enviados} ${enviados === 1 ? "registro enviado" : "registros enviados"} a la plataforma.`);
       }
-      await bajarPaquete(llave);
+      await bajarPaquete();
       pintarEstado(true);
     } catch (e) {
-      if (e.llave) avisar("malo", "Tu llave ya no es válida: la oficina la anuló o desactivó tu acceso. Lo guardado sigue en el celular; pide una llave nueva.", 0);
-      else if (manual) avisar("malo", "No hay señal suficiente. Lo guardado sigue en el celular y se enviará solo cuando vuelva la señal.");
-      pintarEstado(!e.servidor ? false : navigator.onLine);
+      if (e.sesion) { sincronizando = false; sesionCerrada(); return; }
+      if (manual) avisar("malo", "No hay señal suficiente. Lo guardado sigue en el celular y se enviará solo cuando vuelva la señal.");
+      pintarEstado(e.servidor ? navigator.onLine : false);
     } finally {
       sincronizando = false;
-      pintar();
+      if (sesion) pintar();
     }
   }
 
+  // ---------- Cálculos del SV (iguales a los de la plataforma) ----------
+  function svActual() {
+    if (!paquete || !paquete.svs || !paquete.svs.length) return null;
+    const sel = leer(K.sel, null);
+    return paquete.svs.find((s) => `${s.proyecto_id}-${s.torre}` === sel) || paquete.svs[0];
+  }
+  const mismoSv = (e, sv) => e.proyecto_id === sv.proyecto_id && e.torre === sv.torre;
+  const formatoEnCola = (sv) => miCola().some((e) => e.tipo === "formato" && mismoSv(e, sv));
+  function llevaDe(sv, codigo) {
+    let v = Number((sv.avances || {})[codigo] || 0);
+    if (codigo === "1.3" && formatoEnCola(sv)) v = 100;
+    miCola().forEach((e) => { if (e.tipo === "avance" && mismoSv(e, sv) && e.codigo === codigo) v = Math.max(v, e.avance); });
+    return v;
+  }
+  const tiene13 = (sv) => !!sv.plan && !sv.plan.modernizacion && sv.plan.items.some((i) => i.subs.some((s) => s.c === "1.3"));
+  const faltaFormato = (sv) => tiene13(sv) && !sv.formato_enviado && llevaDe(sv, "1.3") < 100;
+  function avanceItem(sv, it) {          // ponderado por los días de cada actividad
+    const p = it.subs.reduce((a, s) => a + (s.p || 0), 0);
+    if (!p) return it.subs.reduce((a, s) => a + llevaDe(sv, s.c), 0) / it.subs.length;
+    return it.subs.reduce((a, s) => a + (s.p || 0) * llevaDe(sv, s.c), 0) / p;
+  }
+  const avanceSv = (sv) => sv.plan.items.reduce((a, it) => a + it.subs.reduce((b, s) => b + (s.p || 0) * llevaDe(sv, s.c), 0), 0);
+
   // ---------- Pantallas ----------
+  function mostrar(pantalla) {
+    ["pantalla-ingreso", "pantalla-app", "pantalla-formato"].forEach((id) => $(id).classList.toggle("oculto", id !== pantalla));
+    window.scrollTo(0, 0);
+  }
+  function mostrarIngreso(mensaje) {
+    mostrar("pantalla-ingreso");
+    const a = $("aviso-ingreso");
+    const otros = cola.filter((e) => !sesion || e.usuario !== (sesion && sesion.usuario));
+    let txt = mensaje || "";
+    if (otros.length) {
+      const u = [...new Set(otros.map((e) => e.usuario))].join(", ");
+      txt += `${txt ? " " : ""}Hay ${otros.length} registro(s) guardados en este celular de: ${u}. Se enviarán cuando ese usuario ingrese.`;
+    }
+    a.textContent = txt; a.classList.toggle("oculto", !txt);
+    const ult = cola.length ? cola[0].usuario : (paquete && paquete.usuario) || "";
+    if (ult && !$("campo-usuario").value) $("campo-usuario").value = ult;
+  }
   function pintarEstado(enLinea) {
     const e = $("estado-red");
     e.classList.toggle("en-linea", !!enLinea);
     e.querySelector("span").textContent = enLinea ? "Conectado" : "Sin señal";
   }
 
-  function svActual() {
-    if (!paquete || !paquete.svs.length) return null;
-    const sel = leer(K.sel, null);
-    return paquete.svs.find((s) => `${s.proyecto_id}-${s.torre}` === sel) || paquete.svs[0];
-  }
-  // Lo que lleva cada actividad: lo de la plataforma o lo guardado en el celular, lo que sea mayor
-  function llevaDe(sv, codigo) {
-    let v = Number((sv.avances || {})[codigo] || 0);
-    cola.forEach((e) => { if (e.tipo === "avance" && e.proyecto_id === sv.proyecto_id && e.torre === sv.torre && e.codigo === codigo) v = Math.max(v, e.avance); });
-    return v;
-  }
-  function faltaFormato(sv) {
-    const plan = sv.plan;
-    if (!plan || plan.modernizacion) return false;
-    const tiene13 = plan.items.some((i) => i.subs.some((s) => s.c === "1.3"));
-    return tiene13 && !sv.formato_enviado && Number((sv.avances || {})["1.3"] || 0) < 100;
-  }
-
   function pintar() {
-    if (!paquete) return;
+    if (!paquete || !sesion) return;
     $("nombre-contratista").textContent = paquete.contratista;
     $("dato-actualizado").textContent = `Datos del ${fechaCorta(paquete.generado)}`;
-    // Cola y rechazados
-    $("aviso-cola").classList.toggle("oculto", !cola.length);
-    $("texto-cola").textContent = cola.length ? `${cola.length} ${cola.length === 1 ? "registro guardado" : "registros guardados"} en el celular, por enviar.` : "";
-    $("resumen-pendientes").textContent = cola.length ? `(${cola.length} por enviar)` : "(nada pendiente)";
-    $("lista-pendientes").innerHTML = cola.length ? cola.map((e) => `<li><span><b>${esc(e.sv)}</b> · ${e.tipo === "avance" ? `${esc(e.codigo)} → ${pct(e.avance)}` : `${esc(e.codigo)} tiempo perdido ${texto12(e.hora_entrada)} a ${texto12(e.hora_salida)}`}</span><span class="mini">${fechaCorta(e.fecha_hora || e.creado)}</span></li>`).join("") : `<li class="mini">Todo está enviado.</li>`;
+    const mios = miCola();
+    $("aviso-cola").classList.toggle("oculto", !mios.length);
+    $("texto-cola").textContent = mios.length ? `${mios.length} ${mios.length === 1 ? "registro guardado" : "registros guardados"} en el celular, por enviar.` : "";
     $("aviso-rechazados").classList.toggle("oculto", !rechazados.length);
-    $("lista-rechazados").innerHTML = rechazados.map((e) => `<li><span><b>${esc(e.sv)} · ${esc(e.codigo)}</b>${e.tipo === "avance" ? ` → ${pct(e.avance)}` : " (tiempo perdido)"}<br><span class="mini">${esc(e.mensaje)}</span></span></li>`).join("");
-    // Selector de SV
+    $("lista-rechazados").innerHTML = rechazados.map((e) => `<li><span><b>${esc(e.sv)} · ${esc(e.tipo === "formato" ? "Formato de medidas" : e.codigo)}</b>${e.tipo === "avance" ? ` → ${pct(e.avance)}` : e.tipo === "tiempo" ? " (tiempo perdido)" : ""}<br><span class="mini">${esc(e.mensaje)}</span></span></li>`).join("");
+
     const sel = $("sel-sv");
     const actual = svActual();
     sel.innerHTML = paquete.svs.map((s) => `<option value="${s.proyecto_id}-${s.torre}">${esc(s.proyecto)} · ${esc(s.sv)}</option>`).join("");
     if (!actual) {
-      $("tarjeta-reporte").classList.add("oculto");
-      $("dato-cronograma").textContent = "No tienes SV asignados y habilitados. Pregunta en la oficina.";
-      $("aviso-formato").classList.add("oculto");
+      $("resumen-sv").innerHTML = `<p class="mini">No tienes SV asignados y habilitados. Pregunta en la oficina.</p>`;
+      ["tab-reportar", "tab-avance"].forEach((id) => $(id).classList.add("oculto"));
+      pintarHistorial(null);
       return;
     }
     sel.value = `${actual.proyecto_id}-${actual.torre}`;
-    $("tarjeta-reporte").classList.toggle("oculto", !actual.plan);
-    $("dato-cronograma").textContent = actual.plan ? actual.plan.cronograma : "Este SV todavía no está configurado en la plataforma.";
-    $("aviso-formato").classList.toggle("oculto", !faltaFormato(actual));
-    if (actual.plan) pintarItems(actual);
+    if (!actual.plan) {
+      $("resumen-sv").innerHTML = `<p class="mini">Este SV todavía no está configurado en la plataforma.</p>`;
+    } else {
+      const v = avanceSv(actual);
+      $("resumen-sv").innerHTML = `<p class="mini" style="margin:8px 0 0">${esc(actual.plan.cronograma)} · este SV va en</p>
+        <div class="cifra">${String(v.toFixed(1)).replace(".", ",")} %</div>
+        <div class="barra-av"><i style="width:${Math.min(v, 100)}%;background:var(--${v >= 100 ? "verde" : v > 0 ? "ambar" : "rojo"})"></i></div>`;
+    }
+    pintarPestanas();
+    if (actual.plan) { pintarFormatoAviso(actual); pintarItems(actual); pintarAvance(actual); }
+    pintarHistorial(actual);
     pintarGuardar();
+  }
+  function pintarPestanas() {
+    document.querySelectorAll(".pestanas [role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === pestana)));
+    ["reportar", "avance", "historial"].forEach((t) => $(`tab-${t}`).classList.toggle("oculto", t !== pestana));
+    $("pie-reportar").classList.toggle("oculto", pestana !== "reportar");
+    const sv = svActual();
+    $("tarjeta-reporte").classList.toggle("oculto", !(sv && sv.plan));
+  }
+
+  function pintarFormatoAviso(sv) {
+    const caja = $("caja-formato");
+    if (faltaFormato(sv)) {
+      caja.innerHTML = `<div class="aviso info"><b>Formato de medidas (1.3).</b> Puedes reportar el 1.1 y el 1.2. Para pasar a los demás ítems, llena el formato de toma de medidas; se puede llenar sin señal.
+        <button type="button" class="boton" id="btn-abrir-formato" style="margin-top:10px">Llenar formato de medidas (1.3)</button></div>`;
+      $("btn-abrir-formato").addEventListener("click", () => abrirFormato(sv));
+    } else if (formatoEnCola(sv)) {
+      caja.innerHTML = `<div class="aviso pendiente">Formato de medidas guardado en el celular. Se enviará solo cuando haya señal; ya puedes reportar los demás ítems.</div>`;
+    } else caja.innerHTML = "";
   }
 
   function pintarItems(sv) {
     const selItem = $("sel-item");
     const previo = selItem.value;
     selItem.innerHTML = sv.plan.items.map((it) => {
-      const vals = it.subs.map((s) => llevaDe(sv, s.c));
-      const prom = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const icono = prom >= 100 ? "🟢" : prom > 0 ? "🟡" : "🔴";
-      return `<option value="${it.n}">${icono} ${it.n}. ${esc(it.nombre)} · ${pct(prom)}</option>`;
+      const v = avanceItem(sv, it);
+      return `<option value="${it.n}">${bola(v)} ${it.n}. ${esc(it.nombre)} · ${pct(v)}</option>`;
     }).join("");
     if (previo && sv.plan.items.some((i) => String(i.n) === previo)) selItem.value = previo;
     pintarSubs(sv);
@@ -378,14 +518,14 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       const lleva = llevaDe(sv, s.c);
       const b = borrador[s.c];
       const div = document.createElement("div");
-      const es13 = !sv.plan.modernizacion && s.c === "1.3";
+      const es13 = tiene13(sv) && s.c === "1.3";
       const bloqueado = bloqueo && pos13 >= 0 && orden.indexOf(s.c) > pos13;
       div.className = `sub ${bloqueado ? "bloqueado" : color(lleva)}`;
       let html = `<div class="tit"><b>${esc(s.c)}</b>${esc(s.a)}</div>
         <div class="lleva">Lleva: <span class="chip ${color(lleva)}">${pct(lleva)}</span>${b ? ` → <span class="nuevo">nuevo: ${pct(b.avance)}</span>` : ""}</div>`;
       if (lleva >= 100) html += `<div class="mini" style="margin-top:6px">✅ Completa.</div>`;
-      else if (es13) html += `<div class="mini" style="margin-top:6px">El 1.3 se llena con el formato de medidas en la plataforma web.</div>`;
-      else if (bloqueado) html += `<div class="mini" style="margin-top:6px">🔒 Se habilita cuando se envíe el formato de medidas (1.3).</div>`;
+      else if (es13) html += `<button type="button" class="boton sec" data-formato style="margin-top:8px">Llenar formato de medidas (1.3)</button>`;
+      else if (bloqueado) html += `<div class="mini" style="margin-top:6px">🔒 Se habilita al llenar el formato de medidas (1.3).</div>`;
       else {
         const valor = b ? b.avance : lleva;
         html += `<input type="range" min="0" max="100" step="5" value="${valor}" aria-label="Avance total de ${esc(s.c)}" data-c="${esc(s.c)}">
@@ -396,13 +536,35 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       }
       div.innerHTML = html;
       caja.appendChild(div);
-      const tp = div.querySelector(`[data-caja]`);
+      const tp = div.querySelector("[data-caja]");
       if (tp && abiertos.has(s.c)) formularioTiempo(tp, sv, s.c);
+      const bf = div.querySelector("[data-formato]");
+      if (bf) bf.addEventListener("click", () => abrirFormato(sv));
     });
   }
 
+  function pintarAvance(sv) {
+    $("lista-avance").innerHTML = sv.plan.items.map((it) => {
+      const v = avanceItem(sv, it);
+      return `<details class="item-av"><summary><span>${bola(v)} ${it.n}. ${esc(it.nombre)}</span><b>${pct(v)}</b></summary>
+        <ul>${it.subs.map((s) => { const x = llevaDe(sv, s.c); return `<li><span>${bola(x)} <b>${esc(s.c)}</b> ${esc(s.a)}</span><span class="chip ${color(x)}">${pct(x)}</span></li>`; }).join("")}</ul></details>`;
+    }).join("");
+  }
+
+  function pintarHistorial(sv) {
+    const mios = miCola();
+    $("lista-pendientes").innerHTML = mios.length ? mios.map((e) => `<li><span><b>${esc(e.sv)}</b> · ${
+      e.tipo === "avance" ? `${esc(e.codigo)} → ${pct(e.avance)}` :
+      e.tipo === "tiempo" ? `${esc(e.codigo)} tiempo perdido ${texto12(e.hora_entrada)} a ${texto12(e.hora_salida)}` : "Formato de medidas (1.3)"
+    }</span><span class="mini">${fechaCorta(e.fecha_hora || e.creado)}</span></li>`).join("") : `<li class="mini">Todo está enviado ✓</li>`;
+    const reps = sv ? (sv.mis_reportes || []) : [];
+    const nombres = sv && sv.plan ? Object.fromEntries(sv.plan.items.flatMap((i) => i.subs.map((s) => [s.c, s.a]))) : {};
+    $("lista-reportes").innerHTML = reps.length ? reps.map((r) => `<li><span><b>${esc(r.codigo)}</b> ${esc(nombres[r.codigo] || "")} → ${pct(r.avance)}${r.origen === "offline" ? ' <span class="chip gris">sin señal</span>' : ""}</span><span class="mini">${fechaCorta(r.fecha_hora)}</span></li>`).join("") : `<li class="mini">Todavía no hay reportes tuyos en este SV.</li>`;
+    const tps = sv ? (sv.mis_tiempos || []) : [];
+    $("lista-tiempos").innerHTML = tps.length ? tps.map((t) => `<li><span><b>${esc(t.codigo || "SV")}</b> · ${esc(t.razon)}<br><span class="mini">${texto12(t.hora_entrada)} a ${texto12(t.hora_salida)} · ${String(Number(t.horas).toFixed(2)).replace(".", ",")} h</span></span><span class="mini">${fechaCorta(t.fecha)}</span></li>`).join("") : `<li class="mini">No has registrado tiempos perdidos en este SV.</li>`;
+  }
+
   // ---------- Tiempo perdido de una actividad ----------
-  const abiertos = new Set();
   function selectorHora(prefijo) {
     const horas = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
     const mins = Array.from({ length: 60 }, (_, i) => `<option value="${dos(i)}">${dos(i)}</option>`).join("");
@@ -459,9 +621,9 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       if (ev.target.closest("[data-guardar-tp]")) {
         const v = revisar();
         if (!v.ok) return;
-        const cruce = cola.find((e) => e.tipo === "tiempo" && e.proyecto_id === sv.proyecto_id && e.torre === sv.torre && e.codigo === codigo && e.fecha === v.f && v.ini < e.hora_salida && v.fin > e.hora_entrada);
+        const cruce = miCola().find((e) => e.tipo === "tiempo" && mismoSv(e, sv) && e.codigo === codigo && e.fecha === v.f && v.ini < e.hora_salida && v.fin > e.hora_entrada);
         if (cruce) { avisar("malo", `Ya guardaste un tiempo perdido del ${codigo} de ${texto12(cruce.hora_entrada)} a ${texto12(cruce.hora_salida)} que se cruza con este horario.`); return; }
-        cola.push({ uuid: nuevoId(), tipo: "tiempo", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv, codigo,
+        cola.push({ uuid: nuevoId(), usuario: sesion.usuario, tipo: "tiempo", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv, codigo,
                     fecha: v.f, hora_entrada: v.ini, hora_salida: v.fin, razon: v.r, creado: ahoraLocal() });
         guardar(K.cola, cola);
         abiertos.delete(codigo);
@@ -471,6 +633,115 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       }
     });
   }
+
+  // ---------- Formato de medidas (1.3), también sin señal ----------
+  let fSv = null, f = null;
+  function abrirFormato(sv) {
+    fSv = sv;
+    const todos = leer(K.borrador, {});
+    f = todos[`${sv.proyecto_id}-${sv.torre}`] || { persona: "", pos: [], tipo: "", m: {}, obs: "" };
+    $("formato-sv").textContent = `${sv.proyecto} · ${sv.sv}`;
+    pintarFormato();
+    mostrar("pantalla-formato");
+  }
+  function guardarBorrador() {
+    const todos = leer(K.borrador, {});
+    todos[`${fSv.proyecto_id}-${fSv.torre}`] = f;
+    guardar(K.borrador, todos);
+  }
+  const img = (n, alt) => `<img class="dibujo" src="medidas/${n}.png" alt="${esc(alt)}" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'mini',textContent:'(Dibujo no disponible: ${esc(alt)})'}))">`;
+  const campoMedida = (k, et) => `<label for="m-${k}">${esc(et)} (mm)</label><input type="number" inputmode="numeric" min="1" max="20000" step="1" id="m-${k}" data-m="${k}" value="${f.m[k] ?? ""}" placeholder="mm">`;
+  function pintarFormato() {
+    const cop = f.tipo ? MEDIDAS_COP[f.tipo] : [];
+    $("formato-cuerpo").innerHTML = `
+      <div class="aviso info" style="margin-top:14px">Todas las medidas van en <b>milímetros</b> (1 metro = 1.000 mm). Lo que escribas queda guardado en el celular aunque cierres la app.</div>
+      <div class="tarjeta"><h2>Datos del formato</h2>
+        <label>Nombre del proyecto</label><input type="text" readonly value="${esc(fSv.proyecto)}">
+        <label>Equipo SV</label><input type="text" readonly value="${esc(fSv.sv)}">
+        <label>Empresa contratista</label><input type="text" readonly value="${esc(paquete.contratista)}">
+        <label for="f-persona">Persona que diligencia el formato</label><input type="text" id="f-persona" value="${esc(f.persona)}" maxlength="80">
+        <details style="margin-top:10px"><summary class="mini">Ver las partes de la cabina (guía)</summary>${img("cabina", "Partes de la cabina")}</details></div>
+      <div class="tarjeta"><h2>1. Ubicación del COP</h2>
+        <p class="mini" style="margin-top:0">Toca el número del paño donde está el COP. Máximo 2${fSv.plan.doble_entrada ? "; este equipo es de <b>doble entrada</b>: marca las dos ubicaciones" : ""}.</p>
+        ${img("plano_cop_numerado", "Plano de la cabina con las posiciones numeradas")}
+        <div class="posiciones" role="group" aria-label="Posición del COP">${Object.keys(POSICIONES).map((p) => `<button type="button" data-pos="${p}" aria-pressed="${f.pos.includes(Number(p))}">${p}</button>`).join("")}</div>
+        <p class="mini">${f.pos.map((p) => `${p}. ${POSICIONES[p]}`).join(" · ")}</p></div>
+      <div class="tarjeta"><h2>2. Tipo de COP</h2>
+        <div class="opciones" role="group" aria-label="Tipo de COP">${Object.entries(TIPOS).map(([k, t]) => `<button type="button" data-tipo="${k}" aria-pressed="${f.tipo === k}">${t}</button>`).join("")}</div>
+        ${f.tipo ? img(f.tipo === "empotrar" ? "cop_empotrar" : "cop_piso", `COP ${TIPOS[f.tipo]}`) + cop.map(([k, et]) => campoMedida(k, et)).join("") : ""}
+        ${f.tipo === "piso_techo" ? `<label>Diagonales del COP (2 × 75 mm, fijo)</label><input type="text" readonly value="${DIAGONALES} mm"><p class="mini">Las dos diagonales ya están incluidas: no hay que medirlas.</p>` : ""}</div>
+      <div class="tarjeta"><h2>3. Pared posterior de la cabina</h2>${img("posterior", "Pared posterior")}${MEDIDAS_POSTERIOR.map(([k, et]) => campoMedida(k, et)).join("")}</div>
+      <div class="tarjeta"><h2>4. Pared frontal de la cabina</h2>${img("frontal", "Pared frontal")}${MEDIDAS_FRONTAL.map(([k, et]) => campoMedida(k, et)).join("")}</div>
+      <div class="tarjeta"><label for="f-obs" style="margin-top:0">Observaciones (opcional)</label><textarea id="f-obs" maxlength="500">${esc(f.obs)}</textarea></div>
+      <div id="formato-revision"></div>`;
+    revisarFormato();
+  }
+  function revisarFormato() {
+    const faltan = [], avisos = [];
+    if (!f.persona.trim()) faltan.push("Persona que diligencia el formato");
+    if (!f.pos.length) faltan.push("Ubicación del COP");
+    else if (fSv.plan.doble_entrada && f.pos.length < 2) faltan.push("Segunda ubicación del COP (el equipo es de doble entrada)");
+    if (!f.tipo) faltan.push("Tipo de COP");
+    const campos = (f.tipo ? MEDIDAS_COP[f.tipo] : []).concat(MEDIDAS_POSTERIOR, MEDIDAS_FRONTAL);
+    campos.forEach(([k, et]) => { const v = Number(f.m[k]); if (!(v >= 1 && v <= 20000)) faltan.push(et); });
+    const m = (k) => Number(f.m[k]) || 0;
+    if (!faltan.length) {
+      if (f.tipo === "empotrar") {
+        const alto = m("altura_techo_hueco") + m("altura_hueco") + m("altura_hueco_piso");
+        if (alto !== m("altura_piso_techo")) avisos.push(`Las tres alturas del COP suman ${alto} mm, pero la altura entre piso y techo es ${m("altura_piso_techo")} mm.`);
+        const ancho = m("ancho_izq_hueco") + m("ancho_hueco") + m("ancho_hueco_der");
+        if (ancho !== m("fondo_cabina")) avisos.push(`Los tres anchos del COP suman ${ancho} mm, pero el fondo de cabina es ${m("fondo_cabina")} mm.`);
+      } else if (f.tipo === "piso_techo") {
+        const ancho = m("ancho_izq_diagonal") + m("ancho_plana") + m("ancho_diagonal_der") + DIAGONALES;
+        if (ancho !== m("fondo_cabina")) avisos.push(`Los tres anchos del COP más las dos diagonales (${DIAGONALES} mm) suman ${ancho} mm, pero el fondo de cabina es ${m("fondo_cabina")} mm.`);
+      }
+    }
+    $("formato-revision").innerHTML =
+      avisos.map((a) => `<div class="aviso malo">Las medidas no coinciden: ${esc(a)} Corrígelas para poder enviar.</div>`).join("") +
+      (faltan.length ? `<div class="aviso info"><b>Falta por llenar:</b><ul class="errores">${faltan.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
+    $("btn-enviar-formato").disabled = !!(faltan.length || avisos.length);
+    return !faltan.length && !avisos.length;
+  }
+  $("formato-cuerpo").addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (t.id === "f-persona") f.persona = t.value;
+    else if (t.id === "f-obs") f.obs = t.value;
+    else if (t.dataset.m) { const v = t.value === "" ? undefined : Math.round(Number(t.value)); if (v === undefined) delete f.m[t.dataset.m]; else f.m[t.dataset.m] = v; }
+    guardarBorrador(); revisarFormato();
+  });
+  $("formato-cuerpo").addEventListener("pointerdown", (ev) => { if (ev.target.closest("button")) ev.preventDefault(); });
+  $("formato-cuerpo").addEventListener("click", (ev) => {
+    const p = ev.target.closest("[data-pos]"), t = ev.target.closest("[data-tipo]");
+    if (p) {
+      const n = Number(p.dataset.pos);
+      if (f.pos.includes(n)) f.pos = f.pos.filter((x) => x !== n);
+      else if (f.pos.length >= 2) { avisarFormato("Solo se pueden marcar dos ubicaciones del COP."); return; }
+      else f.pos = [...f.pos, n].sort((a, b) => a - b);
+      guardarBorrador(); pintarFormato();
+    }
+    if (t) { f.tipo = t.dataset.tipo; guardarBorrador(); pintarFormato(); }
+  });
+  function avisarFormato(txt) {
+    const r = $("formato-revision");
+    r.insertAdjacentHTML("afterbegin", `<div class="aviso malo">${esc(txt)}</div>`);
+    setTimeout(revisarFormato, 3000);
+  }
+  $("btn-cerrar-formato").addEventListener("click", () => { mostrar("pantalla-app"); pintar(); });
+  $("btn-enviar-formato").addEventListener("click", () => {
+    if (!revisarFormato()) return;
+    const campos = MEDIDAS_COP[f.tipo].concat(MEDIDAS_POSTERIOR, MEDIDAS_FRONTAL);
+    const medidas = Object.fromEntries(campos.map(([k]) => [k, Number(f.m[k])]));
+    cola.push({ uuid: nuevoId(), usuario: sesion.usuario, tipo: "formato", proyecto_id: fSv.proyecto_id, torre: fSv.torre, sv: fSv.sv,
+                fecha_hora: ahoraLocal(),
+                datos: { proyecto: fSv.proyecto, torre: fSv.sv, equipo_sv: fSv.sv, persona: f.persona.trim(), contratista: paquete.contratista,
+                         posiciones_cop: f.pos, tipo_cop: f.tipo, medidas, observaciones: f.obs.trim() } });
+    guardar(K.cola, cola);
+    const todos = leer(K.borrador, {}); delete todos[`${fSv.proyecto_id}-${fSv.torre}`]; guardar(K.borrador, todos);
+    mostrar("pantalla-app");
+    avisar("pendiente", "Formato de medidas guardado en el celular. Se enviará a la oficina solo cuando haya señal. Ya puedes reportar los demás ítems.");
+    pintar();
+    sincronizar();
+  });
 
   // ---------- Guardar avances ----------
   function pintarGuardar() {
@@ -484,7 +755,7 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
     if (!sv) return;
     const momento = ahoraLocal();
     Object.entries(borrador).forEach(([codigo, b]) => {
-      cola.push({ uuid: nuevoId(), tipo: "avance", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv,
+      cola.push({ uuid: nuevoId(), usuario: sesion.usuario, tipo: "avance", proyecto_id: sv.proyecto_id, torre: sv.torre, sv: sv.sv,
                   codigo, avance: b.avance, observaciones: b.obs || "", fecha_hora: momento });
     });
     const n = Object.keys(borrador).length;
@@ -497,6 +768,7 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
   }
 
   // ---------- Eventos ----------
+  $("lista-subs").addEventListener("pointerdown", (ev) => { if (ev.target.closest("button")) ev.preventDefault(); });
   $("lista-subs").addEventListener("input", (ev) => {
     const sv = svActual();
     if (ev.target.matches('input[type="range"]')) {
@@ -512,7 +784,7 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       const c = ev.target.dataset.c;
       pintarSubs(svActual());
       const r = $("lista-subs").querySelector(`input[type="range"][data-c="${c}"]`);
-      if (r) r.focus({ preventScroll: true });     // seguir moviendo la misma barra
+      if (r) r.focus({ preventScroll: true });
     }
     if (ev.target.matches("[data-tp]")) {
       const c = ev.target.dataset.tp;
@@ -520,61 +792,80 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       pintarSubs(svActual());
     }
   });
-  // Que tocar un botón no mueva la pantalla (si se mueve entre tocar y soltar, el toque se pierde)
-  $("lista-subs").addEventListener("pointerdown", (ev) => {
-    if (ev.target.closest("button")) ev.preventDefault();
-  });
   $("sel-item").addEventListener("change", () => pintarSubs(svActual()));
   $("sel-sv").addEventListener("change", (ev) => {
-    if (Object.keys(borrador).length && !confirm("Tienes cambios sin guardar en este SV. ¿Descartarlos?")) { ev.target.value = `${svActual().proyecto_id}-${svActual().torre}`; return; }
+    const actual = svActual();
+    if (Object.keys(borrador).length && !confirm("Tienes cambios sin guardar en este SV. ¿Descartarlos?")) { ev.target.value = `${actual.proyecto_id}-${actual.torre}`; return; }
     borrador = {}; abiertos.clear();
     guardar(K.sel, ev.target.value);
     $("sel-item").innerHTML = "";
     pintar();
   });
+  document.querySelectorAll(".pestanas [role=tab]").forEach((b) => b.addEventListener("click", () => {
+    pestana = b.dataset.tab; pintarPestanas(); window.scrollTo(0, 0);
+  }));
   $("btn-guardar").addEventListener("click", guardarAvances);
   $("btn-enviar-ahora").addEventListener("click", () => sincronizar(true));
   $("btn-limpiar-rechazados").addEventListener("click", () => { rechazados = []; guardar(K.rech, rechazados); pintar(); });
-  $("btn-salir").addEventListener("click", () => {
-    if (cola.length) { alert(`Todavía tienes ${cola.length} registro(s) sin enviar. Espera a tener señal para que se envíen antes de salir.`); return; }
-    if (!confirm("¿Salir y borrar la llave de este celular? Para volver a entrar necesitarás la llave.")) return;
-    [K.llave, K.paquete, K.cola, K.rech, K.sel].forEach((k) => localStorage.removeItem(k));
-    location.reload();
+  $("btn-salir").addEventListener("click", async () => {
+    if (miCola().length) { alert(`Todavía tienes ${miCola().length} registro(s) sin enviar. Espera a tener señal para que se envíen antes de salir.`); return; }
+    if (!confirm("¿Salir de la mini app en este celular? Para volver a entrar necesitarás tu usuario, tu PIN y señal.")) return;
+    try { await rpc("mpv_salir", { p_llave: sesion.sesion }); } catch { /* sin señal: igual se sale del celular */ }
+    [K.sesion, K.paquete, K.sel, K.rech].forEach((k) => localStorage.removeItem(k));
+    sesion = null; paquete = null; rechazados = [];
+    mostrarIngreso("");
   });
 
-  $("btn-activar").addEventListener("click", async () => {
-    const llave = $("campo-llave").value.trim();
-    const err = $("error-activar");
+  $("btn-ingresar").addEventListener("click", async () => {
+    const usuario = $("campo-usuario").value.trim().toLowerCase(), pin = $("campo-pin").value.trim();
+    const err = $("error-ingreso");
     err.classList.add("oculto");
-    if (!llave) return;
-    const b = $("btn-activar"); b.disabled = true; b.textContent = "Activando…";
+    if (!usuario || !pin) { err.textContent = "Escribe tu usuario y tu PIN."; err.classList.remove("oculto"); return; }
+    const b = $("btn-ingresar"); b.disabled = true; b.textContent = "Ingresando…";
     try {
-      await bajarPaquete(llave);
-      guardar(K.llave, llave);
+      const r = await rpc("mpv_ingresar", { p_usuario: usuario, p_pin: pin, p_celular: nombreCelular() });
+      if (!r.ok) {
+        err.textContent = { CREDENCIALES: "Usuario o PIN incorrecto.", INACTIVO: "Tu usuario está inactivo. Llama a la oficina.",
+          SIN_PIN: "Tu PIN no está listo para la mini app. Pide a la oficina que te asigne un PIN nuevo.",
+          BLOQUEADO: `Demasiados intentos con un PIN equivocado. Espera ${r.minutos || 15} minutos y vuelve a intentar.` }[r.error] || "No se pudo ingresar.";
+        err.classList.remove("oculto");
+        return;
+      }
+      sesion = { sesion: r.sesion, usuario: r.usuario, contratista: r.contratista };
+      guardar(K.sesion, sesion);
+      // Registros de la versión anterior (sin usuario): pasan a quien ingresa en este celular
+      if (cola.some((e) => !e.usuario)) { cola.forEach((e) => { if (!e.usuario) e.usuario = r.usuario; }); guardar(K.cola, cola); }
+      localStorage.removeItem(K.llaveVieja);
+      $("campo-pin").value = "";
+      await bajarPaquete();
       iniciar();
     } catch (e) {
-      err.textContent = e.llave ? "La llave no es válida o fue anulada. Revísala o pide una nueva en la oficina."
-                                : "No se pudo conectar. Para activar necesitas señal: intenta donde tengas internet.";
+      err.textContent = "No hay señal. Para ingresar la primera vez en este celular necesitas internet; intenta donde tengas señal.";
       err.classList.remove("oculto");
-    } finally { b.disabled = false; b.textContent = "Activar"; }
+    } finally { b.disabled = false; b.textContent = "Ingresar"; }
   });
+  $("campo-pin").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-ingresar").click(); });
 
   window.addEventListener("online", () => { pintarEstado(true); sincronizar(); });
   window.addEventListener("offline", () => pintarEstado(false));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizar(); });
-  setInterval(() => { if (cola.length) sincronizar(); }, 60000);
+  setInterval(() => { if (miCola().length) sincronizar(); }, 60000);
 
   // ---------- Arranque ----------
   function iniciar() {
-    const llave = leer(K.llave, "");
-    const listo = !!(llave && paquete);
-    $("pantalla-activar").classList.toggle("oculto", listo);
-    $("pantalla-reporte").classList.toggle("oculto", !listo);
-    if (listo) { pintarEstado(navigator.onLine); pintar(); sincronizar(); }
-    else {
-      // La llave puede venir en el enlace (#k=...): se usa y se borra de la dirección
-      const m = location.hash.match(/k=([\w-]+)/);
-      if (m) { $("campo-llave").value = m[1]; history.replaceState(null, "", location.pathname); }
+    if (sesion && paquete) {
+      mostrar("pantalla-app");
+      pintarEstado(navigator.onLine);
+      pintar();
+      sincronizar();
+    } else {
+      // De la versión anterior (con llave): se pide ingresar con el PIN
+      if (localStorage.getItem(K.llaveVieja)) {
+        localStorage.removeItem(K.llaveVieja); localStorage.removeItem(K.paquete); paquete = null;
+        mostrarIngreso("La mini app se actualizó: ahora entras con tu usuario y tu PIN. Lo que tenías guardado sin enviar se enviará después de ingresar.");
+        return;
+      }
+      mostrarIngreso("");
     }
   }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

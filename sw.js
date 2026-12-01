@@ -1,11 +1,17 @@
 // Guarda la mini app en el celular para que abra sin internet.
 // Al publicar una versión nueva, sube el número de VERSION para que los celulares la actualicen.
-const VERSION = "mpv-mini-v1";
+const VERSION = "mpv-mini-v2";
 const ARCHIVOS = ["./", "./index.html", "./config.js", "./manifest.webmanifest",
                   "./icono-192.png", "./icono-512.png", "./icono-apple.png"];
+// Dibujos del formato de medidas (carpeta medidas/). Si alguno falta, la app igual se instala.
+const DIBUJOS = ["cabina", "plano_cop_numerado", "cop_empotrar", "cop_piso", "posterior", "frontal"]
+  .map((n) => `./medidas/${n}.png`);
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(async (c) => {
+    await c.addAll(ARCHIVOS);
+    await Promise.allSettled(DIBUJOS.map((d) => c.add(d)));
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
