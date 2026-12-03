@@ -1,6 +1,6 @@
 // Guarda la mini app en el celular para que abra sin internet.
 // Al publicar una versión nueva, sube el número de VERSION para que los celulares la actualicen.
-const VERSION = "mpv-mini-v2";
+const VERSION = "mpv-mini-v3";
 const ARCHIVOS = ["./", "./index.html", "./config.js", "./manifest.webmanifest",
                   "./icono-192.png", "./icono-512.png", "./icono-apple.png"];
 // Dibujos del formato de medidas (carpeta medidas/). Si alguno falta, la app igual se instala.
