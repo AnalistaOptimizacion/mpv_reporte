@@ -284,12 +284,11 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       ["altura_hueco_piso", "Altura entre hueco COP y piso"], ["ancho_izq_hueco", "Ancho entre inicio paño izquierdo y hueco COP"],
       ["ancho_hueco", "Ancho hueco COP"], ["ancho_hueco_der", "Ancho entre hueco COP y final paño derecho"]],
     piso_techo: [["fondo_cabina", "Fondo de cabina"], ["altura_piso_techo", "Altura entre piso y techo"],
-      ["ancho_izq_diagonal", "Ancho entre inicio paño izquierdo y diagonal COP"], ["ancho_plana", "Ancho parte plana COP"],
-      ["ancho_diagonal_der", "Ancho entre diagonal COP y final paño derecho"]] };
+      ["ancho_izq_diagonal", "Ancho entre inicio paño izquierdo y paño COP"], ["ancho_plana", "Ancho paño COP"],
+      ["ancho_diagonal_der", "Ancho entre fin paño COP y final paño derecho"]] };
   const MEDIDAS_POSTERIOR = [["ancho_cabina", "Ancho de cabina"], ["altura_falso_techo", "Altura falso techo"], ["altura_zocalo", "Altura zócalo"]];
   const MEDIDAS_FRONTAL = [["altura_tramsom", "Altura tramsom"], ["ancho_poste_izq", "Ancho poste izquierdo"],
     ["ancho_poste_der", "Ancho poste derecho"], ["fondo_poste_izq", "Fondo poste izquierdo"], ["fondo_poste_der", "Fondo poste derecho"]];
-  const DIAGONALES = 150;      // piso a techo: 2 diagonales de 75 mm que no se miden
 
   // ---------- Almacenamiento en el celular ----------
   const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -673,7 +672,7 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
       <div class="tarjeta"><h2>2. Tipo de COP</h2>
         <div class="opciones" role="group" aria-label="Tipo de COP">${Object.entries(TIPOS).map(([k, t]) => `<button type="button" data-tipo="${k}" aria-pressed="${f.tipo === k}">${t}</button>`).join("")}</div>
         ${f.tipo ? img(f.tipo === "empotrar" ? "cop_empotrar" : "cop_piso", `COP ${TIPOS[f.tipo]}`) + cop.map(([k, et]) => campoMedida(k, et)).join("") : ""}
-        ${f.tipo === "piso_techo" ? `<label>Diagonales del COP (2 × 75 mm, fijo)</label><input type="text" readonly value="${DIAGONALES} mm"><p class="mini">Las dos diagonales ya están incluidas: no hay que medirlas.</p>` : ""}</div>
+</div>
       <div class="tarjeta"><h2>3. Pared posterior de la cabina</h2>${img("posterior", "Pared posterior")}${MEDIDAS_POSTERIOR.map(([k, et]) => campoMedida(k, et)).join("")}</div>
       <div class="tarjeta"><h2>4. Pared frontal de la cabina</h2>${img("frontal", "Pared frontal")}${MEDIDAS_FRONTAL.map(([k, et]) => campoMedida(k, et)).join("")}</div>
       <div class="tarjeta"><label for="f-obs" style="margin-top:0">Observaciones (opcional)</label><textarea id="f-obs" maxlength="500">${esc(f.obs)}</textarea></div>
@@ -696,8 +695,8 @@ input[type="range"] { width: 100%; margin: 10px 0 2px; accent-color: var(--rojo)
         const ancho = m("ancho_izq_hueco") + m("ancho_hueco") + m("ancho_hueco_der");
         if (ancho !== m("fondo_cabina")) avisos.push(`Los tres anchos del COP suman ${ancho} mm, pero el fondo de cabina es ${m("fondo_cabina")} mm.`);
       } else if (f.tipo === "piso_techo") {
-        const ancho = m("ancho_izq_diagonal") + m("ancho_plana") + m("ancho_diagonal_der") + DIAGONALES;
-        if (ancho !== m("fondo_cabina")) avisos.push(`Los tres anchos del COP más las dos diagonales (${DIAGONALES} mm) suman ${ancho} mm, pero el fondo de cabina es ${m("fondo_cabina")} mm.`);
+        const ancho = m("ancho_izq_diagonal") + m("ancho_plana") + m("ancho_diagonal_der");
+        if (ancho !== m("fondo_cabina")) avisos.push(`Los tres anchos del COP suman ${ancho} mm, pero el fondo de cabina es ${m("fondo_cabina")} mm.`);
       }
     }
     $("formato-revision").innerHTML =
